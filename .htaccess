@@ -1,0 +1,10 @@
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# Protect config
+<FilesMatch "^(database|app)\.php$">
+    Require all denied
+</FilesMatch>
