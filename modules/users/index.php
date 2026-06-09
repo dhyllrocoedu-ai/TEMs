@@ -5,6 +5,13 @@ requirePermission('users');
 
 $db = getDB();
 $currentUserId = (int) $_SESSION['user_id'];
+$hasAccountStatus = false;
+try {
+    $colCheck = $db->query("SHOW COLUMNS FROM users LIKE 'account_status'");
+    $hasAccountStatus = (bool) $colCheck->fetch();
+} catch (Throwable $e) {
+    $hasAccountStatus = false;
+}
 
 // ── Actions ──────────────────────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -19,12 +26,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         auditLog('toggle_status', 'users', $uid);
         flash('success', 'User status updated.');
 
-    } elseif (isset($_POST['approve'])) {
+    } elseif (isset($_POST['approve']) && $hasAccountStatus) {
         $db->prepare("UPDATE users SET account_status='approved', is_active=1 WHERE id = ?")->execute([$uid]);
         auditLog('approve', 'users', $uid);
         flash('success', 'Account approved.');
 
-    } elseif (isset($_POST['reject'])) {
+    } elseif (isset($_POST['reject']) && $hasAccountStatus) {
         $db->prepare("UPDATE users SET account_status='rejected', is_active=0 WHERE id = ?")->execute([$uid]);
         auditLog('reject', 'users', $uid);
         flash('warning', 'Account rejected.');
@@ -42,21 +49,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // ── Filter ────────────────────────────────────────────────────────────────────
 $filterStatus = $_GET['filter'] ?? 'all';
 $whereClause = match($filterStatus) {
-    'pending'  => "WHERE u.account_status = 'pending'",
-    'approved' => "WHERE u.account_status = 'approved'",
-    'rejected' => "WHERE u.account_status = 'rejected'",
+    'pending'  => $hasAccountStatus ? "WHERE u.account_status = 'pending'" : "WHERE 1=0",
+    'approved' => $hasAccountStatus ? "WHERE u.account_status = 'approved'" : "",
+    'rejected' => $hasAccountStatus ? "WHERE u.account_status = 'rejected'" : "WHERE 1=0",
     'inactive' => "WHERE u.is_active = 0",
     default    => '',
 };
+$orderClause = $hasAccountStatus
+    ? "ORDER BY u.account_status = 'pending' DESC, u.created_at DESC"
+    : "ORDER BY u.created_at DESC";
 
 $users = $db->query("
     SELECT u.*, r.name AS role_name
     FROM users u JOIN roles r ON u.role_id = r.id
     $whereClause
-    ORDER BY u.account_status = 'pending' DESC, u.created_at DESC
+    $orderClause
 ")->fetchAll();
 
-$pendingCount = (int) $db->query("SELECT COUNT(*) FROM users WHERE account_status='pending'")->fetchColumn();
+$pendingCount = 0;
+if ($hasAccountStatus) {
+    $pendingCount = (int) $db->query("SELECT COUNT(*) FROM users WHERE account_status='pending'")->fetchColumn();
+}
 
 require_once __DIR__ . '/../../includes/header.php';
 ?>
@@ -64,7 +77,9 @@ require_once __DIR__ . '/../../includes/header.php';
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div class="d-flex gap-2 flex-wrap">
         <?php
-        $filters = ['all' => 'All', 'pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected', 'inactive' => 'Inactive'];
+        $filters = $hasAccountStatus
+            ? ['all' => 'All', 'pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected', 'inactive' => 'Inactive']
+            : ['all' => 'All', 'inactive' => 'Inactive'];
         foreach ($filters as $key => $label):
             $active = $filterStatus === $key ? 'btn-primary' : 'btn-outline-secondary';
         ?>
@@ -79,7 +94,7 @@ require_once __DIR__ . '/../../includes/header.php';
     <a href="create.php" class="btn btn-primary"><i class="bi bi-person-plus"></i> Add User</a>
 </div>
 
-<?php if ($pendingCount > 0 && $filterStatus !== 'pending'): ?>
+<?php if ($hasAccountStatus && $pendingCount > 0 && $filterStatus !== 'pending'): ?>
 <div class="alert alert-warning d-flex align-items-center gap-2 mb-4">
     <i class="bi bi-person-exclamation fs-5"></i>
     <div><strong><?= $pendingCount ?> account<?= $pendingCount > 1 ? 's' : '' ?> pending approval.</strong>
@@ -106,7 +121,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <?php if (empty($users)): ?>
             <tr><td colspan="8" class="text-center text-muted py-4">No users found.</td></tr>
             <?php else: foreach ($users as $u): ?>
-            <tr class="<?= $u['account_status'] === 'pending' ? 'table-warning' : '' ?>">
+            <tr class="<?= (($u['account_status'] ?? 'approved') === 'pending') ? 'table-warning' : '' ?>">
                 <td>
                     <div class="fw-semibold"><?= sanitize($u['full_name']) ?></div>
                     <?php if ($u['phone']): ?><div class="text-muted small"><?= sanitize($u['phone']) ?></div><?php endif; ?>
@@ -138,7 +153,7 @@ require_once __DIR__ . '/../../includes/header.php';
                             Actions
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <?php if (($u['account_status'] ?? 'approved') === 'pending'): ?>
+                            <?php if ($hasAccountStatus && ($u['account_status'] ?? 'approved') === 'pending'): ?>
                             <li>
                                 <form method="POST">
                                     <input type="hidden" name="uid" value="<?= $u['id'] ?>">

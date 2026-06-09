@@ -27,7 +27,18 @@ $revChange = $revLastMonth > 0 ? round((($revThisMonth - $revLastMonth) / $revLa
 $weekViolations = (int) $db->query("SELECT COUNT(*) FROM violations WHERE violation_date >= DATE_SUB(NOW(), INTERVAL 7 DAY)")->fetchColumn();
 
 // Pending users (admin)
-$pendingUsers = hasPermission('users') ? (int) $db->query("SELECT COUNT(*) FROM users WHERE account_status='pending'")->fetchColumn() : 0;
+$hasAccountStatus = false;
+try {
+    $colCheck = $db->query("SHOW COLUMNS FROM users LIKE 'account_status'");
+    $hasAccountStatus = (bool) $colCheck->fetch();
+} catch (Throwable $e) {
+    $hasAccountStatus = false;
+}
+
+$pendingUsers = 0;
+if (hasPermission('users') && $hasAccountStatus) {
+    $pendingUsers = (int) $db->query("SELECT COUNT(*) FROM users WHERE account_status='pending'")->fetchColumn();
+}
 
 // Charts
 $monthlyViolations = $db->query("
@@ -334,8 +345,8 @@ new Chart(document.getElementById('statusChart'), {
 const legend = document.getElementById('statusLegend');
 sLabels.forEach((l, i) => {
     legend.innerHTML += `<div class="d-flex justify-content-between small mb-1">
-        <span><span style="display:inline-block;width:10px;height:10px;background:${sColors[i]};border-radius:50%;margin-right:6px"></span>${l}</span>
-        <strong>${sData[i]}</strong></div>`;
+        <span><span style="display:inline-block;width:10px;height:10px;background:\${sColors[i]};border-radius:50%;margin-right:6px"></span>\${l}</span>
+        <strong>\${sData[i]}</strong></div>`;
 });
 
 // Revenue line

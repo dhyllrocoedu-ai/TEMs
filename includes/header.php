@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/firestore_adapter.php';
 $unreadCount = isLoggedIn() ? getUnreadNotifications($_SESSION['user_id']) : 0;
 
 $navItems = [
@@ -13,6 +14,7 @@ $navItems = [
     ['label' => 'Appeals', 'url' => '/modules/appeals/index.php', 'icon' => 'bi-chat-square-text-fill', 'perm' => 'appeals', 'module' => null],
     ['label' => 'Reports', 'url' => '/modules/reports/index.php', 'icon' => 'bi-bar-chart-fill', 'perm' => 'reports', 'module' => null],
     ['label' => 'Map / GPS', 'url' => '/modules/map/index.php', 'icon' => 'bi-geo-alt-fill', 'perm' => 'map', 'module' => 'map'],
+    ['label' => 'CCTV Monitor', 'url' => '/modules/cctv/index.php', 'icon' => 'bi-camera-video-fill', 'perm' => 'cctv', 'module' => 'cctv'],
     ['label' => 'Roles', 'url' => '/modules/roles/index.php', 'icon' => 'bi-shield-lock', 'perm' => 'roles', 'module' => null],
     ['label' => 'Users', 'url' => '/modules/users/index.php', 'icon' => 'bi-people-fill', 'perm' => 'users', 'module' => null],
     ['label' => 'Audit Logs', 'url' => '/modules/audit/index.php', 'icon' => 'bi-journal-text', 'perm' => 'audit', 'module' => null],
@@ -38,13 +40,37 @@ if (isLoggedIn()) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/css/style.css" rel="stylesheet">
     <?php if (!empty($extraHead)) echo $extraHead; ?>
+    
+    <!-- Firebase SDK (for real-time features - transpoenfo project using Firestore) -->
+    <?php if (isLoggedIn()): ?>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    <script src="<?= BASE_URL ?>/assets/js/firestore-realtime.js"></script>
+    <?php endif; ?>
+    
+    <!-- TEM Utilities (Toast, Confirm, Loading, Ajax, FormValidator, DateTime, Utils) -->
+    <script src="<?= BASE_URL ?>/assets/js/utilities.js"></script>
+    
+    <!-- TEM DataTable (Sorting, Filtering, Pagination) -->
+    <script src="<?= BASE_URL ?>/assets/js/datatables.js"></script>
+    
+    <!-- TEM UX Enhancements (Dark Mode, Breadcrumbs, Keyboard Shortcuts, Auto-save, Mobile Nav) -->
+    <script src="<?= BASE_URL ?>/assets/js/ux-enhancements.js"></script>
+    
+    <!-- TEM Advanced Features (Export, Analytics, Bulk Ops, Advanced Search, Notifications, Timeline) -->
+    <script src="<?= BASE_URL ?>/assets/js/advanced-features.js"></script>
+    
+    <!-- CSRF Token for AJAX requests -->
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
 </head>
 <body>
 <?php if (isLoggedIn()): ?>
 <div id="wrapper">
     <nav id="sidebar">
         <div class="sidebar-brand">
-            <div class="sidebar-brand-icon"><i class="bi bi-shield-fill-check"></i></div>
+            <img src="<?= BASE_URL ?>/uploads/transpoenfor_new.png" alt="TEM Logo" class="sidebar-brand-logo" style="width: 52px; height: 52px; object-fit: contain; border-radius: 10px;">
             <div>
                 <div class="sidebar-brand-text"><?= APP_SHORT ?></div>
                 <div class="sidebar-brand-sub">Enforcement</div>
@@ -105,4 +131,27 @@ if (isLoggedIn()) {
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
             <?php endif; ?>
+
+    <!-- Firestore Real-Time Initialization -->
+    <?php if (isLoggedIn()): ?>
+    <script>
+    (function() {
+        // Initialize Firebase with direct config (transpoenfo project)
+        if (typeof initFirebaseClient === 'function') {
+            initFirebaseClient();
+            
+            // Start notification listener for current user
+            if (typeof startNotificationListener === 'function') {
+                startNotificationListener(<?= intval($_SESSION['user_id']) ?>, function(notifications, totalUnread) {
+                    // Update notification badge
+                    const badge = document.querySelector('.btn-icon .badge');
+                    if (totalUnread > 0 && badge) {
+                        badge.textContent = totalUnread;
+                    }
+                });
+            }
+        }
+    })();
+    </script>
+    <?php endif; ?>
 <?php endif; ?>

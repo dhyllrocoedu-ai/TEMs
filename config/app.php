@@ -7,7 +7,7 @@ if (ob_get_level() === 0) {
     ob_start();
 }
 
-define('APP_NAME', 'Traffic Enforcement Management System');define('APP_SHORT', 'TEMS');
+define('APP_NAME', 'TRANSPORTATION ENFORCEMENT MANAGEMENT');define('APP_SHORT', 'TEM');
 define('APP_VERSION', '1.0.0');
 
 // Auto-detect base URL from document root (works if folder is renamed or nested)

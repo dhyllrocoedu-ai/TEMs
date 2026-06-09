@@ -47,23 +47,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $dbOk) {
         <!-- Left panel -->
         <div class="auth-hero d-none d-lg-flex">
             <div class="auth-hero-content">
-                <div class="auth-hero-badge"><i class="bi bi-shield-check"></i> Official System</div>
-                <h1>Traffic Enforcement<br>Management System</h1>
-                <p>Digital violations, citations, payments, and analytics — all in one secure platform.</p>
+            <div class="auth-hero-badge"><i class="bi bi-shield-check"></i> Official System</div>
+            <h1>TRANSPORTATION<br>ENFORCEMENT<br>MANAGEMENT</h1>
+            <p>Digital violations, citations, payments, and analytics — all in one secure platform.</p>
                 <div class="auth-features">
                     <div class="auth-feature"><i class="bi bi-receipt"></i> E-Ticketing</div>
                     <div class="auth-feature"><i class="bi bi-geo-alt"></i> GPS Tracking</div>
                     <div class="auth-feature"><i class="bi bi-bar-chart"></i> Analytics</div>
                 </div>
             </div>
-            <div class="auth-hero-pattern"></div>
+        <div class="auth-hero-pattern" style="background-image: url('<?= BASE_URL ?>/uploads/transpoenfor_new.png'); background-size: 550px auto; background-position: center; background-repeat: no-repeat; opacity: 0.22;"></div>
         </div>
 
         <!-- Right panel - login form -->
         <div class="auth-form-panel">
             <div class="auth-card">
                 <div class="auth-card-header">
-                    <div class="auth-logo-sm"><i class="bi bi-shield-fill-check"></i></div>
+                    <img src="<?= BASE_URL ?>/uploads/transpoenfor_new.png" alt="TEM Logo" class="auth-logo-sm-img" style="width: 56px; height: 56px; object-fit: contain; border-radius: 10px;">
                     <div>
                         <h4 class="mb-0 fw-bold">Welcome back</h4>
                         <p class="text-muted small mb-0">Sign in to <?= APP_SHORT ?></p>

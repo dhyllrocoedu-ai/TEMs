@@ -1,0 +1,356 @@
+// TEM - Transportation Enforcement Management System
+// Prisma Schema for PostgreSQL (Neon)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum AccountStatus {
+  pending
+  approved
+  rejected
+}
+
+enum OfficerStatus {
+  active
+  inactive
+  suspended
+}
+
+enum DutyStatus {
+  online
+  offline
+  break
+}
+
+enum DriverStatus {
+  active
+  suspended
+  revoked
+}
+
+enum VehicleStatus {
+  active
+  impounded
+  deregistered
+}
+
+enum ViolationStatus {
+  pending
+  cited
+  paid
+  appealed
+  dismissed
+  overdue
+}
+
+enum CitationStatus {
+  issued
+  served
+  paid
+  void
+}
+
+enum PaymentMethod {
+  cash
+  card
+  online
+  check
+}
+
+enum PaymentStatus {
+  completed
+  pending
+  refunded
+  cancelled
+}
+
+enum AppealStatus {
+  pending
+  under_review
+  approved
+  denied
+}
+
+enum NotificationType {
+  info
+  warning
+  alert
+  success
+}
+
+enum ConnectionType {
+  wifi
+  ip
+  bluetooth
+  other
+}
+
+// ============================================
+// MODELS
+// ============================================
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(50)
+  description String?  @db.VarChar(255)
+  permissions Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  users       User[]
+
+  @@map("roles")
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  roleId         Int           @map("role_id")
+  role           Role          @relation(fields: [roleId], references: [id])
+  username       String        @unique @db.VarChar(50)
+  email          String        @unique @db.VarChar(100)
+  password       String        @db.VarChar(255)
+  fullName       String        @map("full_name") @db.VarChar(100)
+  phone          String?       @db.VarChar(20)
+  isActive       Boolean       @default(true) @map("is_active")
+  accountStatus  AccountStatus @default(approved) @map("account_status")
+  lastLogin      DateTime?     @map("last_login")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  officer        Officer?
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+  evidenceUploaded EvidenceFile[] @relation("EvidenceUploader")
+  evidenceValidated EvidenceFile[] @relation("EvidenceValidator")
+  payments       Payment[]
+  appealsReviewed Appeal[]
+
+  @@map("users")
+}
+
+model Officer {
+  id               Int         @id @default(autoincrement())
+  userId           Int         @unique @map("user_id")
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeNumber      String      @unique @map("badge_number") @db.VarChar(20)
+  rank             String?     @db.VarChar(50)
+  station          String?     @db.VarChar(100)
+  status           OfficerStatus @default(active)
+  latitude         Decimal?    @db.Decimal(10, 8)
+  longitude        Decimal?    @db.Decimal(11, 8)
+  locationAccuracy Decimal?    @map("location_accuracy") @db.Decimal(8, 2)
+  dutyStatus       DutyStatus  @default(offline) @map("duty_status")
+  lastLocationAt   DateTime?   @map("last_location_at")
+  createdAt        DateTime    @default(now()) @map("created_at")
+
+  violations       Violation[]
+
+  @@map("officers")
+}
+
+model Driver {
+  id            Int          @id @default(autoincrement())
+  licenseNumber String       @unique @map("license_number") @db.VarChar(30)
+  firstName     String       @map("first_name") @db.VarChar(50)
+  lastName      String       @map("last_name") @db.VarChar(50)
+  middleName    String?      @map("middle_name") @db.VarChar(50)
+  dateOfBirth   DateTime?    @map("date_of_birth") @db.Date
+  address       String?      @db.Text
+  phone         String?      @db.VarChar(20)
+  email         String?      @db.VarChar(100)
+  licenseType   String?      @map("license_type") @db.VarChar(20)
+  licenseExpiry DateTime?    @map("license_expiry") @db.Date
+  status        DriverStatus @default(active)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  vehicles      Vehicle[]
+  violations    Violation[]
+
+  @@map("drivers")
+}
+
+model Vehicle {
+  id                Int           @id @default(autoincrement())
+  plateNumber       String        @unique @map("plate_number") @db.VarChar(20)
+  driverId          Int?          @map("driver_id")
+  driver            Driver?       @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  make              String?       @db.VarChar(50)
+  model             String?       @db.VarChar(50)
+  year              Int?
+  color             String?       @db.VarChar(30)
+  vehicleType       String?       @map("vehicle_type") @db.VarChar(30)
+  registrationExpiry DateTime?    @map("registration_expiry") @db.Date
+  status            VehicleStatus @default(active)
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  violations        Violation[]
+
+  @@map("vehicles")
+}
+
+model ViolationType {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique @db.VarChar(20)
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  baseFine    Decimal  @default(0) @map("base_fine") @db.Decimal(10, 2)
+  points      Int      @default(0)
+  category    String?  @db.VarChar(50)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  violations  Violation[]
+
+  @@map("violation_types")
+}
+
+model Violation {
+  id              Int             @id @default(autoincrement())
+  violationNumber String          @unique @map("violation_number") @db.VarChar(30)
+  driverId        Int             @map("driver_id")
+  driver          Driver          @relation(fields: [driverId], references: [id])
+  vehicleId       Int?            @map("vehicle_id")
+  vehicle         Vehicle?        @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  officerId       Int             @map("officer_id")
+  officer         Officer         @relation(fields: [officerId], references: [id])
+  violationTypeId Int             @map("violation_type_id")
+  violationType   ViolationType   @relation(fields: [violationTypeId], references: [id])
+  location        String?         @db.VarChar(255)
+  latitude        Decimal?        @db.Decimal(10, 8)
+  longitude       Decimal?        @db.Decimal(11, 8)
+  violationDate   DateTime        @map("violation_date")
+  description     String?         @db.Text
+  fineAmount      Decimal         @map("fine_amount") @db.Decimal(10, 2)
+  status          ViolationStatus @default(pending)
+  notes           String?         @db.Text
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  citation        Citation?
+  evidenceFiles   EvidenceFile[]
+  payments        Payment[]
+  appeals         Appeal[]
+
+  @@map("violations")
+}
+
+model Citation {
+  id              Int            @id @default(autoincrement())
+  citationNumber  String         @unique @map("citation_number") @db.VarChar(30)
+  violationId     Int            @unique @map("violation_id")
+  violation       Violation      @relation(fields: [violationId], references: [id], onDelete: Cascade)
+  qrCode          String?        @map("qr_code") @db.Text
+  digitalSignature String?       @map("digital_signature") @db.VarChar(255)
+  issuedAt        DateTime       @map("issued_at")
+  dueDate         DateTime       @map("due_date") @db.Date
+  status          CitationStatus @default(issued)
+  printedAt       DateTime?      @map("printed_at")
+  createdAt       DateTime       @default(now()) @map("created_at")
+
+  @@map("citations")
+}
+
+model EvidenceFile {
+  id           Int      @id @default(autoincrement())
+  violationId  Int      @map("violation_id")
+  violation    Violation @relation(fields: [violationId], references: [id], onDelete: Cascade)
+  fileName     String   @map("file_name") @db.VarChar(255)
+  filePath     String   @map("file_path") @db.VarChar(500)
+  fileType     String?  @map("file_type") @db.VarChar(50)
+  fileSize     Int?     @map("file_size")
+  description  String?  @db.Text
+  uploadedBy   Int?     @map("uploaded_by")
+  uploader     User?    @relation("EvidenceUploader", fields: [uploadedBy], references: [id], onDelete: SetNull)
+  isValidated  Boolean  @default(false) @map("is_validated")
+  validatedBy  Int?     @map("validated_by")
+  validator    User?    @relation("EvidenceValidator", fields: [validatedBy], references: [id], onDelete: SetNull)
+  validatedAt  DateTime? @map("validated_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("evidence_files")
+}
+
+model Payment {
+  id             Int           @id @default(autoincrement())
+  paymentNumber  String        @unique @map("payment_number") @db.VarChar(30)
+  violationId    Int           @map("violation_id")
+  violation      Violation     @relation(fields: [violationId], references: [id])
+  amount         Decimal       @db.Decimal(10, 2)
+  paymentMethod  PaymentMethod @default(cash) @map("payment_method")
+  cashierId      Int?          @map("cashier_id")
+  cashier        User?         @relation(fields: [cashierId], references: [id], onDelete: SetNull)
+  receiptNumber  String?       @map("receipt_number") @db.VarChar(30)
+  paymentDate    DateTime      @map("payment_date")
+  status         PaymentStatus @default(completed)
+  notes          String?       @db.Text
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  @@map("payments")
+}
+
+model Appeal {
+  id            Int          @id @default(autoincrement())
+  appealNumber  String       @unique @map("appeal_number") @db.VarChar(30)
+  violationId   Int          @map("violation_id")
+  violation     Violation    @relation(fields: [violationId], references: [id])
+  appellantName String       @map("appellant_name") @db.VarChar(100)
+  reason        String       @db.Text
+  status        AppealStatus @default(pending)
+  filedAt       DateTime     @map("filed_at")
+  reviewedBy    Int?         @map("reviewed_by")
+  reviewer      User?        @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?    @map("reviewed_at")
+  resolution    String?      @db.Text
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@map("appeals")
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int?             @map("user_id")
+  user      User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String           @db.VarChar(100)
+  message   String           @db.Text
+  type      NotificationType @default(info)
+  isRead    Boolean          @default(false) @map("is_read")
+  link      String?          @db.VarChar(255)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?     @map("user_id")
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String   @db.VarChar(50)
+  module     String?  @db.VarChar(50)
+  recordId   Int?     @map("record_id")
+  oldValues  Json?    @map("old_values")
+  newValues  Json?    @map("new_values")
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  userAgent  String?  @map("user_agent") @db.VarChar(255)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}
+
+model PasswordReset {
+  id        Int      @id @default(autoincrement())
+  email     String   @db.VarChar(100)
+  token     String   @db.VarChar(64)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("password_resets")
+}

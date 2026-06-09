@@ -24,7 +24,10 @@ function requireLogin(): void
 function hasPermission(string $permission): bool
 {
     if (!isLoggedIn()) return false;
-    $perms = $_SESSION['permissions'] ?? [];
+    $sessionPerms = $_SESSION['permissions'] ?? [];
+    $role = $_SESSION['role'] ?? '';
+    $roleDefaults = ROLE_PERMISSIONS[$role] ?? [];
+    $perms = array_values(array_unique(array_merge($sessionPerms, $roleDefaults)));
     if (in_array('all', $perms, true)) return true;
     return in_array($permission, $perms, true);
 }

@@ -8,6 +8,13 @@ $placeholders = implode(',', array_fill(0, count(ASSIGNABLE_ROLES), '?'));
 $rolesStmt = $db->prepare("SELECT * FROM roles WHERE name IN ($placeholders) ORDER BY id");
 $rolesStmt->execute(ASSIGNABLE_ROLES);
 $roles = $rolesStmt->fetchAll();
+$hasAccountStatus = false;
+try {
+    $colCheck = $db->query("SHOW COLUMNS FROM users LIKE 'account_status'");
+    $hasAccountStatus = (bool) $colCheck->fetch();
+} catch (Throwable $e) {
+    $hasAccountStatus = false;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $roleId = (int) ($_POST['role_id'] ?? 0);
@@ -19,13 +26,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $hash = password_hash($_POST['password'], PASSWORD_DEFAULT);
     try {
-        $db->prepare('INSERT INTO users (role_id, username, email, password, full_name, phone, account_status) VALUES (?,?,?,?,?,?,?)')->execute([
-            $roleId, trim($_POST['username']), trim($_POST['email']),
-            $hash, trim($_POST['full_name']), trim($_POST['phone'] ?? ''), 'pending'
-        ]);
+        if ($hasAccountStatus) {
+            $db->prepare('INSERT INTO users (role_id, username, email, password, full_name, phone, account_status) VALUES (?,?,?,?,?,?,?)')->execute([
+                $roleId, trim($_POST['username']), trim($_POST['email']),
+                $hash, trim($_POST['full_name']), trim($_POST['phone'] ?? ''), 'pending'
+            ]);
+        } else {
+            $db->prepare('INSERT INTO users (role_id, username, email, password, full_name, phone) VALUES (?,?,?,?,?,?)')->execute([
+                $roleId, trim($_POST['username']), trim($_POST['email']),
+                $hash, trim($_POST['full_name']), trim($_POST['phone'] ?? '')
+            ]);
+        }
         $newId = (int) $db->lastInsertId();
         auditLog('create', 'users', $newId);
-        flash('success', 'User account created and set to <strong>Pending</strong>. Approve it from User Management.');
+        flash('success', $hasAccountStatus
+            ? 'User account created and set to <strong>Pending</strong>. Approve it from User Management.'
+            : 'User account created. Run migrate_user_approval.sql to enable pending approval workflow.');
         redirect('/modules/users/index.php');
     } catch (PDOException $e) {
         flash('danger', 'Username or email already exists.');

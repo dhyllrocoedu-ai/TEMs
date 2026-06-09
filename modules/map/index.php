@@ -5,6 +5,25 @@ requireModule('map');
 
 $canUpdateLocation = (bool) getOfficerId((int) $_SESSION['user_id']) && (hasPermission('gps') || moduleCanWrite('map'));
 
+$extraHead = '
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+';
+
+$mapConfig = json_encode([
+    'apiUrl' => BASE_URL . '/modules/map/api.php',
+    'updateUrl' => BASE_URL . '/modules/map/update_location.php',
+    'baseUrl' => BASE_URL,
+    'canUpdateLocation' => $canUpdateLocation,
+], JSON_UNESCAPED_SLASHES);
+
+$extraScripts = '
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>window.TEMS_MAP_CONFIG = ' . $mapConfig . ';</script>
+<script src="' . BASE_URL . '/assets/js/map-dashboard.js"></script>
+';
+
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 
@@ -122,23 +141,4 @@ require_once __DIR__ . '/../../includes/header.php';
 </div>
 
 <?php
-$extraHead = '
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-';
-
-$mapConfig = json_encode([
-    'apiUrl' => BASE_URL . '/modules/map/api.php',
-    'updateUrl' => BASE_URL . '/modules/map/update_location.php',
-    'baseUrl' => BASE_URL,
-    'canUpdateLocation' => $canUpdateLocation,
-], JSON_UNESCAPED_SLASHES);
-
-$extraScripts = '
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script>window.TEMS_MAP_CONFIG = ' . $mapConfig . ';</script>
-<script src="' . BASE_URL . '/assets/js/map-dashboard.js"></script>
-';
-
 require_once __DIR__ . '/../../includes/footer.php';

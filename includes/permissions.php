@@ -6,7 +6,7 @@
 const ROLE_PERMISSIONS = [
     'administrator' => [
         'dashboard', 'reports', 'audit', 'users', 'roles', 'backup', 'notifications',
-        'appeals', 'appeals_fine',
+        'appeals', 'appeals_fine', 'cctv',
         // Read-only monitoring (no create/edit on operational data)
         'drivers_view', 'vehicles_view', 'violations_view', 'citations_view',
         'payments_view', 'evidence_view', 'map_view',
