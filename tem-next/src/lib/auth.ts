@@ -1,7 +1,7 @@
 import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
-import prisma from './prisma';
+import { getUserByUsernameOrEmail, updateUser, getOfficerByUserId, getRoleById } from './firestore';
 
 export const {
   handlers: { GET, POST },
@@ -21,18 +21,7 @@ export const {
           throw new Error('Username and password are required');
         }
 
-        const user = await prisma.user.findFirst({
-          where: {
-            OR: [
-              { username: credentials.username as string },
-              { email: credentials.username as string },
-            ],
-          },
-          include: {
-            role: true,
-            officer: true,
-          },
-        });
+        const user = await getUserByUsernameOrEmail(credentials.username as string);
 
         if (!user) {
           throw new Error('User not found');
@@ -56,20 +45,23 @@ export const {
         }
 
         // Update last login
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { lastLogin: new Date() },
-        });
+        await updateUser(user.id, { lastLogin: new Date() });
+
+        // Get role info
+        const role = user.roleId ? await getRoleById(user.roleId) : null;
+        
+        // Get officer info if exists
+        const officer = await getOfficerByUserId(user.id);
 
         return {
-          id: user.id.toString(),
+          id: user.id,
           name: user.fullName,
           email: user.email,
           username: user.username,
-          role: user.role.name,
+          role: role?.name || 'citizen',
           roleId: user.roleId,
-          officerId: user.officer?.id,
-          badgeNumber: user.officer?.badgeNumber,
+          officerId: officer?.id,
+          badgeNumber: officer?.badgeNumber,
         };
       },
     }),
