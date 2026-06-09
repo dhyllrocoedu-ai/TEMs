@@ -3,3 +3,7 @@ node_modules
 .env
 
 /generated/prisma
+  
+# Firebase credentials  
+config/firebase-credentials.json  
+config/firestore.php 
