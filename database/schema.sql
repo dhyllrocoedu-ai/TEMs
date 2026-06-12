@@ -238,11 +238,37 @@ CREATE TABLE password_resets (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Clamping requests (citizen-submitted requests for vehicle clamping)
+CREATE TABLE clamping_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    request_number VARCHAR(30) NOT NULL UNIQUE,
+    requester_name VARCHAR(100) NOT NULL,
+    requester_phone VARCHAR(20),
+    requester_email VARCHAR(100),
+    property_address VARCHAR(255) NOT NULL,
+    plate_number VARCHAR(20) NOT NULL,
+    vehicle_description TEXT,
+    reason TEXT NOT NULL,
+    photo_path VARCHAR(500) NOT NULL,
+    latitude DECIMAL(10,8),
+    longitude DECIMAL(11,8),
+    status ENUM('pending','approved','rejected','resolved') DEFAULT 'pending',
+    assigned_officer_id INT,
+    violation_id INT,
+    reviewed_by INT,
+    reviewed_at DATETIME,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (assigned_officer_id) REFERENCES officers(id) ON DELETE SET NULL,
+    FOREIGN KEY (violation_id) REFERENCES violations(id) ON DELETE SET NULL,
+    FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Seed roles (see includes/permissions.php for full matrix)
 INSERT INTO roles (name, description, permissions) VALUES
-('administrator', 'System admin — monitor activity, manage users/roles, handle appeals', '["dashboard","reports","audit","users","roles","backup","notifications","appeals","appeals_fine","drivers_view","vehicles_view","violations_view","citations_view","payments_view","evidence_view","map_view"]'),
-('supervisor', 'Enforcement + GPS + appeals with fine adjustment', '["dashboard","reports","drivers","vehicles","violations","citations","evidence","map","gps","appeals","appeals_fine"]'),
-('traffic_enforcer', 'Record violations, citations, and evidence', '["dashboard","drivers","vehicles","violations","citations","evidence","map","gps"]'),
+('administrator', 'System admin — monitor activity, manage users/roles, handle appeals', '["dashboard","reports","audit","users","roles","backup","notifications","appeals","appeals_fine","clamping","cctv","drivers_view","vehicles_view","violations_view","citations_view","payments_view","evidence_view","map_view"]'),
+('supervisor', 'Enforcement + GPS + appeals with fine adjustment', '["dashboard","reports","drivers","vehicles","violations","citations","evidence","map","gps","appeals","appeals_fine","clamping"]'),
+('traffic_enforcer', 'Record violations, citations, and evidence', '["dashboard","drivers","vehicles","violations","citations","evidence","map","gps","clamping"]'),
 ('cashier', 'Process payments and view records', '["dashboard","payments","payment_records","violations_view","citations_view","drivers_view","vehicles_view"]'),
 ('front_desk', 'Office search and follow-up for walk-in visitors', '["dashboard","front_desk"]'),
 ('citizen', 'Portal access for violators', '["portal","appeals"]');
@@ -252,6 +278,8 @@ INSERT INTO violation_types (code, name, description, base_fine, points, categor
 ('SP01', 'Speeding', 'Exceeding speed limit', 1500.00, 3, 'Moving'),
 ('RL01', 'Red Light Violation', 'Running red traffic signal', 2000.00, 4, 'Moving'),
 ('PK01', 'Illegal Parking', 'Parking in prohibited area', 500.00, 1, 'Parking'),
+('NL01', 'Stopping on No Loading Area', 'Stopping or parking in a designated no loading/unloading zone', 1000.00, 1, 'Parking'),
+('CL01', 'Illegal Parking on Private Property', 'Vehicle parked on private property without owner consent — clamping authorized', 1500.00, 2, 'Parking'),
 ('DL01', 'No Valid License', 'Driving without valid license', 3000.00, 5, 'Documentation'),
 ('SB01', 'No Seatbelt', 'Driver/passenger without seatbelt', 500.00, 1, 'Safety'),
 ('PH01', 'Using Phone While Driving', 'Mobile phone use while driving', 1000.00, 2, 'Safety'),

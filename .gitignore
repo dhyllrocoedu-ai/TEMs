@@ -3,3 +3,6 @@ node_modules
 .env
 
 /generated/prisma
+
+# Third-party dependencies (install via composer install on deployment)
+/vendor

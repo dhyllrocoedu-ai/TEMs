@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => '__root__',
-        'pretty_version' => 'dev-master',
-        'version' => 'dev-master',
-        'reference' => '5f3367bc9063c078d58c5e9cab429ae69115023d',
+        'pretty_version' => 'dev-tem-v1.5.0',
+        'version' => 'dev-tem-v1.5.0',
+        'reference' => '339bd5e28af793204ad31c57133dc1a23c0eab59',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         '__root__' => array(
-            'pretty_version' => 'dev-master',
-            'version' => 'dev-master',
-            'reference' => '5f3367bc9063c078d58c5e9cab429ae69115023d',
+            'pretty_version' => 'dev-tem-v1.5.0',
+            'version' => 'dev-tem-v1.5.0',
+            'reference' => '339bd5e28af793204ad31c57133dc1a23c0eab59',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

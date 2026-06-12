@@ -11,10 +11,11 @@ $navItems = [
     ['label' => 'Citations', 'url' => '/modules/citations/index.php', 'icon' => 'bi-receipt', 'perm' => 'citations', 'module' => 'citations'],
     ['label' => 'Front Desk', 'url' => '/modules/frontdesk/index.php', 'icon' => 'bi-building', 'perm' => 'front_desk', 'module' => null],
     ['label' => 'Payments', 'url' => '/modules/payments/index.php', 'icon' => 'bi-wallet2', 'perm' => 'payments', 'module' => 'payments'],
+    ['label' => 'Clamping Requests', 'url' => '/modules/clamping/index.php', 'icon' => 'bi-lock-fill', 'perm' => 'clamping', 'module' => 'clamping'],
     ['label' => 'Appeals', 'url' => '/modules/appeals/index.php', 'icon' => 'bi-chat-square-text-fill', 'perm' => 'appeals', 'module' => null],
     ['label' => 'Reports', 'url' => '/modules/reports/index.php', 'icon' => 'bi-bar-chart-fill', 'perm' => 'reports', 'module' => null],
     ['label' => 'Map / GPS', 'url' => '/modules/map/index.php', 'icon' => 'bi-geo-alt-fill', 'perm' => 'map', 'module' => 'map'],
-    ['label' => 'CCTV Monitor', 'url' => '/modules/cctv/index.php', 'icon' => 'bi-camera-video-fill', 'perm' => 'cctv', 'module' => 'cctv'],
+    ['label' => 'CCTV Monitor', 'url' => '/modules/cctv/index.php', 'icon' => 'bi-camera-video-fill', 'perm' => 'cctv', 'module' => 'cctv', 'hidden' => true],
     ['label' => 'Roles', 'url' => '/modules/roles/index.php', 'icon' => 'bi-shield-lock', 'perm' => 'roles', 'module' => null],
     ['label' => 'Users', 'url' => '/modules/users/index.php', 'icon' => 'bi-people-fill', 'perm' => 'users', 'module' => null],
     ['label' => 'Audit Logs', 'url' => '/modules/audit/index.php', 'icon' => 'bi-journal-text', 'perm' => 'audit', 'module' => null],
@@ -87,7 +88,7 @@ if (isLoggedIn()) {
                 }
                 $active = str_contains($_SERVER['REQUEST_URI'], $item['url']) ? 'active' : '';
             ?>
-            <li class="nav-item">
+             <li class="nav-item"<?= !empty($item['hidden']) ? ' style="display:none"' : '' ?>>
                 <a class="nav-link <?= $active ?>" href="<?= BASE_URL . $item['url'] ?>">
                     <i class="bi <?= $item['icon'] ?>"></i>
                     <?= $item['label'] ?>

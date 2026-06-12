@@ -15,7 +15,15 @@ if (!file_exists($composerAutoload)) {
     return;
 }
 
-require_once $composerAutoload;
+try {
+    set_error_handler(static fn() => true);
+    require_once $composerAutoload;
+    restore_error_handler();
+} catch (Throwable $e) {
+    restore_error_handler();
+    define('FIRESTORE_AVAILABLE', false);
+    return;
+}
 
 use Kreait\Firebase\Factory;
 

@@ -113,8 +113,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $dbOk) {
 
                 <div class="auth-footer-links">
                     <a href="<?= BASE_URL ?>/forgot-password.php">Forgot password?</a>
-                    <span>·</span>
-                    <a href="<?= BASE_URL ?>/portal/index.php">Citizen Portal</a>
+                </div>
+
+                <div class="mt-3 text-center">
+                    <a href="<?= BASE_URL ?>/portal/clamping-request.php" class="btn btn-outline-warning w-100">
+                        <i class="bi bi-lock"></i> Citizen Portal
+                    </a>
                 </div>
 
                 <div class="demo-credentials mt-4">

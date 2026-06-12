@@ -50,7 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <nav class="navbar navbar-dark bg-dark">
     <div class="container">
         <span class="navbar-brand"><i class="bi bi-shield-check"></i> <?= APP_SHORT ?> — Citizen Portal</span>
-        <a href="<?= BASE_URL ?>/index.php" class="btn btn-sm btn-outline-light">Staff Login</a>
+        <div class="d-flex gap-2">
+            <a href="<?= BASE_URL ?>/portal/clamping-request.php" class="btn btn-sm btn-outline-warning"><i class="bi bi-lock"></i> Request Clamping</a>
+            <a href="<?= BASE_URL ?>/index.php" class="btn btn-sm btn-outline-light">Staff Login</a>
+        </div>
     </div>
 </nav>
 <div class="container py-5">

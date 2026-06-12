@@ -6,17 +6,17 @@
 const ROLE_PERMISSIONS = [
     'administrator' => [
         'dashboard', 'reports', 'audit', 'users', 'roles', 'backup', 'notifications',
-        'appeals', 'appeals_fine', 'cctv',
+        'appeals', 'appeals_fine', 'clamping', 'cctv',
         // Read-only monitoring (no create/edit on operational data)
         'drivers_view', 'vehicles_view', 'violations_view', 'citations_view',
         'payments_view', 'evidence_view', 'map_view',
     ],
     'supervisor' => [
         'dashboard', 'reports', 'drivers', 'vehicles', 'violations', 'citations',
-        'evidence', 'map', 'gps', 'appeals', 'appeals_fine',
+        'evidence', 'map', 'gps', 'appeals', 'appeals_fine', 'clamping',
     ],
     'traffic_enforcer' => [
-        'dashboard', 'drivers', 'vehicles', 'violations', 'citations', 'evidence', 'map', 'gps',
+        'dashboard', 'drivers', 'vehicles', 'violations', 'citations', 'evidence', 'map', 'gps', 'clamping',
     ],
     'cashier' => [
         'dashboard', 'payments', 'payment_records',

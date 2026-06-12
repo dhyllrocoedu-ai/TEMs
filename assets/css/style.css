@@ -336,6 +336,7 @@ body {
     padding: 0.75rem;
     flex: 1;
     overflow-y: auto;
+    flex-wrap: nowrap;
 }
 
 #sidebar .nav-link {
@@ -1362,6 +1363,7 @@ html { scroll-behavior: smooth; }
 [data-theme="dark"] .card {
     background: var(--bg-card);
     border-color: var(--border);
+    color: var(--text);
 }
 
 [data-theme="dark"] .top-navbar {
@@ -1378,6 +1380,7 @@ html { scroll-behavior: smooth; }
 [data-theme="dark"] .table td {
     border-color: var(--border);
     color: var(--text);
+    background: #17243a;
 }
 
 [data-theme="dark"] .table-hover tbody tr:hover {

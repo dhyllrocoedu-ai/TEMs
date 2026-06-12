@@ -128,3 +128,8 @@ function getUnreadNotifications(int $userId): int
     $stmt->execute([$userId]);
     return (int) $stmt->fetchColumn();
 }
+
+function truncateText(string $text, int $max = 50): string
+{
+    return mb_strlen($text) > $max ? mb_substr($text, 0, $max) . '...' : $text;
+}

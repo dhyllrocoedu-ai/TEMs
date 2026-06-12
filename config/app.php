@@ -22,6 +22,7 @@ define('BASE_URL', $baseUrl);
 define('UPLOAD_PATH', dirname(__DIR__) . '/uploads/evidence/');
 define('UPLOAD_MAX_SIZE', 10 * 1024 * 1024);
 define('ALLOWED_EXTENSIONS', ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm']);
+define('CLAMPING_UPLOAD_PATH', dirname(__DIR__) . '/uploads/clamping/');
 define('SESSION_TIMEOUT', 3600);
 define('ITEMS_PER_PAGE', 15);
 
