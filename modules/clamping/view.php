@@ -40,6 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canWrite) {
         } elseif ($action === 'approve') {
             if ($r['status'] !== 'pending') {
                 flash('warning', 'This request has already been processed.');
+            } elseif (empty($r['assigned_officer_id'])) {
+                flash('danger', 'An officer must be assigned before approving this request.');
+                redirect('/modules/clamping/view.php?id=' . $id);
             } else {
                 $violationTypeId = $db->prepare("SELECT id FROM violation_types WHERE code = 'CL01'");
                 $violationTypeId->execute();
@@ -141,14 +144,13 @@ require_once __DIR__ . '/../../includes/header.php';
     </div>
     <div class="d-flex gap-2">
         <?php if ($canWrite && $r['status'] === 'pending'): ?>
-        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#approveModal"><i class="bi bi-check-lg"></i> Approve</button>
+        <?php $noOfficer = empty($r['assigned_officer_id']); ?>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#approveModal" <?= $noOfficer ? 'disabled' : '' ?>><i class="bi bi-check-lg"></i> Approve</button>
+        <?php if ($noOfficer): ?><small class="text-danger d-block mt-1">Assign an officer before approving.</small><?php endif; ?>
         <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal"><i class="bi bi-x-lg"></i> Reject</button>
         <?php endif; ?>
         <?php if ($canWrite && $r['status'] === 'approved'): ?>
-        <form method="POST" class="d-inline" onsubmit="return confirm('Mark this request as resolved?')">
-            <input type="hidden" name="action" value="resolve">
-            <button type="submit" class="btn btn-secondary"><i class="bi bi-check-circle"></i> Mark Resolved</button>
-        </form>
+        <button class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#resolveModal"><i class="bi bi-check-circle"></i> Mark Resolved</button>
         <?php endif; ?>
     </div>
 </div>
@@ -242,6 +244,30 @@ require_once __DIR__ . '/../../includes/header.php';
         <?php endif; ?>
     </div>
 </div>
+
+<?php if ($canWrite && $r['status'] === 'approved'): ?>
+<div class="modal fade" id="resolveModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Resolution</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to mark this clamping request as <strong>resolved</strong>?</p>
+                <p class="text-muted mb-0 small">This action confirms the issue has been addressed.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" class="d-inline">
+                    <input type="hidden" name="action" value="resolve">
+                    <button type="submit" class="btn btn-secondary"><i class="bi bi-check-circle"></i> Yes, Mark Resolved</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <?php if ($canWrite && $r['status'] === 'pending'): ?>
 <div class="modal fade" id="approveModal">

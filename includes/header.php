@@ -74,7 +74,7 @@ if (isLoggedIn()) {
             <img src="<?= BASE_URL ?>/uploads/transpoenfor_new.png" alt="TEM Logo" class="sidebar-brand-logo" style="width: 52px; height: 52px; object-fit: contain; border-radius: 10px;">
             <div>
                 <div class="sidebar-brand-text"><?= APP_SHORT ?></div>
-                <div class="sidebar-brand-sub">Enforcement</div>
+                <div class="sidebar-brand-sub"><?= isset($_SESSION['role']) ? ucfirst(str_replace('_', ' ', $_SESSION['role'])) : 'Enforcement' ?></div>
             </div>
         </div>
         <ul class="nav flex-column">

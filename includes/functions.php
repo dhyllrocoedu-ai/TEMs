@@ -101,6 +101,7 @@ function statusBadge(string $status): string
         'under_review'  => 'primary',
         'approved'      => 'success',
         'denied'        => 'danger',
+        'rejected'      => 'danger',
     ];
     $class = $map[strtolower($status)] ?? 'secondary';
     return '<span class="badge bg-' . $class . '">' . ucfirst(str_replace('_', ' ', $status)) . '</span>';

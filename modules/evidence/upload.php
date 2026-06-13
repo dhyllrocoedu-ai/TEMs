@@ -37,10 +37,17 @@ require_once __DIR__ . '/../../includes/header.php';
 <div class="row justify-content-center"><div class="col-md-6">
 <div class="card"><div class="card-body">
 <form method="POST" enctype="multipart/form-data">
-    <div class="mb-3"><label class="form-label">Violation *</label>
-        <select name="violation_id" class="form-select" required>
-            <?php foreach ($violations as $v): ?><option value="<?= $v['id'] ?>" <?= $violationId==$v['id']?'selected':'' ?>><?= sanitize($v['violation_number']) ?></option><?php endforeach; ?>
-        </select></div>
+    <?php
+    $staticViolation = null;
+    if ($violationId) {
+        $sv = $db->prepare("SELECT violation_number FROM violations WHERE id = ?");
+        $sv->execute([$violationId]);
+        $staticViolation = $sv->fetchColumn();
+    }
+    ?>
+    <div class="mb-3"><label class="form-label">Violation</label>
+        <input type="hidden" name="violation_id" value="<?= $violationId ?>">
+        <p class="form-control-static fw-semibold pt-2"><?= sanitize($staticViolation ?? 'Not specified') ?></p></div>
     <div class="mb-3"><label class="form-label">File *</label>
         <input type="file" name="evidence" class="form-control" required accept=".jpg,.jpeg,.png,.gif,.pdf,.mp4,.webm">
         <small class="text-muted">Max 10MB. Allowed: JPG, PNG, PDF, MP4</small></div>

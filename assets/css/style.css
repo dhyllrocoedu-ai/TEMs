@@ -1343,6 +1343,60 @@ html { scroll-behavior: smooth; }
     cursor: not-allowed;
 }
 
+/* ─── Responsive Table to Cards on Mobile ─── */
+@media (max-width: 767px) {
+    .violations-table thead {
+        display: none;
+    }
+
+    .violations-table tr {
+        display: block;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        background: var(--bg-card);
+    }
+
+    .violations-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.4rem 0;
+        border: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .violations-table td:last-child {
+        border-bottom: none;
+    }
+
+    .violations-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+}
+
+/* ─── Modal Dark Mode Support ─── */
+.modal-content {
+    background: var(--bg-card);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.modal-header, .modal-footer {
+    border-color: var(--border);
+}
+
+[data-theme="dark"] .modal-header .btn-close {
+    filter: invert(1) brightness(200%);
+}
+
 /* ─── Phase 2: Dark Mode ─── */
 
 [data-theme="dark"] {

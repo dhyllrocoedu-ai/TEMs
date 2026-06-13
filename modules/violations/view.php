@@ -67,9 +67,14 @@ require_once __DIR__ . '/../../includes/header.php';
         <div class="card mt-3"><div class="card-header"><strong>Evidence (<?= count($evidence) ?>)</strong></div>
             <ul class="list-group list-group-flush">
             <?php foreach ($evidence as $e): ?>
-            <li class="list-group-item d-flex justify-content-between">
-                <a href="<?= BASE_URL ?>/modules/evidence/view.php?id=<?= $e['id'] ?>"><?= sanitize($e['file_name']) ?></a>
-                <?= $e['is_validated'] ? '<span class="badge bg-success">Validated</span>' : '<span class="badge bg-warning">Pending</span>' ?>
+            <li class="list-group-item d-flex justify-content-between align-items-start flex-column">
+                <div class="d-flex w-100 justify-content-between">
+                    <a href="<?= BASE_URL ?>/modules/evidence/view.php?id=<?= $e['id'] ?>"><?= sanitize($e['file_name']) ?></a>
+                    <?= $e['is_validated'] ? '<span class="badge bg-success">Validated</span>' : '<span class="badge bg-warning">Pending</span>' ?>
+                </div>
+                <?php if ($e['description']): ?>
+                <small class="text-muted mt-1"><?= sanitize($e['description']) ?></small>
+                <?php endif; ?>
             </li>
             <?php endforeach; if (empty($evidence)): ?><li class="list-group-item text-muted">No evidence uploaded.</li><?php endif; ?>
             </ul>
